@@ -1,0 +1,2 @@
+npx tsx main.ts
+

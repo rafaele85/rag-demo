@@ -1,6 +1,22 @@
 import * as fs from 'fs/promises';
 import { pipeline, FeatureExtractionPipeline } from "@huggingface/transformers";
 import { RootObject } from './schema';
+import { ChromaClient } from "chromadb";
+
+const client = new ChromaClient({
+    host: "localhost",
+    port: 8000
+});
+
+
+const collection = await client.getOrCreateCollection({
+    name: "bacteria",
+    embeddingFunction: null,
+    metadata: { "hnsw:space": "cosine" } // 384-dim, cosine similarity
+});
+
+
+
 
 const embed = async (x: {context: string}, i: number, extractor: FeatureExtractionPipeline ) => {
     const response = await extractor( [x.context], { pooling: "mean", normalize: true } );
@@ -41,7 +57,20 @@ const main = async () => {
   }
 
 
-  console.log(results.length);
+  const ids = results.map(x => x.id);
+  const embeddings = results.map(x => x.embeddings);
+  const metadatas = results.map(x => x.metadata);
+  const documents = results.map(x => x.text);
+
+  await collection.add({
+    ids,
+    embeddings,
+    metadatas,
+    documents
+  });
+
+  const count = await collection.count();
+  console.log(`Stored ${count} chunks`);
 };
 
 void main();

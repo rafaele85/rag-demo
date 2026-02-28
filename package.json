@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
+    "chromadb": "^3.3.1",
     "json2ts": "^0.0.7"
   }
 }
